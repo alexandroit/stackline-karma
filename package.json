@@ -12,7 +12,7 @@
     "email": "vojta.jina@gmail.com"
   },
   "engines": {
-    "node": ">= 10"
+    "node": ">= 20"
   },
   "license": "MIT",
   "scripts": {
@@ -1683,7 +1683,7 @@
   "dependencies": {
     "di": "^0.0.1",
     "tmp": "^0.2.1",
-    "glob": "^7.1.7",
+    "glob": "^14.0.9",
     "mime": "^2.5.2",
     "qjobs": "^1.2.0",
     "yargs": "^16.1.1",
@@ -1691,11 +1691,10 @@
     "lodash": "^4.17.21",
     "log4js": "^6.4.1",
     "mkdirp": "^0.5.5",
-    "rimraf": "^3.0.2",
     "connect": "^3.7.0",
     "chokidar": "^3.5.1",
     "minimatch": "^3.0.4",
-    "socket.io": "^4.7.2",
+    "socket.io": "^4.8.4",
     "http-proxy": "^1.18.1",
     "source-map": "^0.6.1",
     "body-parser": "^1.19.0",
@@ -1732,7 +1731,7 @@
     "which": "1.3.1",
     "playwright-core": "1.63.0"
   },
-  "version": "1.0.4",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },
@@ -1829,7 +1828,8 @@
     "CHANGELOG.md"
   ],
   "overrides": {
-    "glob@>=9 <14.0.2": "^14.0.2",
-    "minimatch@>=7 <11.0.1": "^11.0.1"
+    "glob@>=9 <14.0.6": "^14.0.6",
+    "minimatch@>=7 <11.0.8": "^11.0.8",
+    "semver@>=7 <7.8.6": "^7.8.6"
   }
 }

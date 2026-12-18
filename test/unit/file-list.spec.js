@@ -74,12 +74,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       List = proxyquire('../../lib/file-list', {
@@ -203,12 +198,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       List = proxyquire('../../lib/file-list', {
@@ -241,19 +231,14 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       List = proxyquire('../../lib/file-list', {
         helper: helper,
         glob: glob,
         path: pathLib.posix,
-        'graceful-fs': mockFs
+        'graceful-fs': Object.assign({}, mockFs, { statSync: (path) => mg.statCache[path] })
       })
 
       list = new List(patterns('/some/*.js', '*.txt'), [], emitter, preprocess, 100)
@@ -431,12 +416,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date']})
@@ -560,12 +540,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date']})
@@ -682,12 +657,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       clock = sinon.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date']})
@@ -761,12 +731,7 @@ describe('FileList', () => {
       emitter = new EventEmitter()
 
       glob = {
-        Glob: function (pattern, opts) {
-          return {
-            found: patternList[pattern],
-            statCache: mg.statCache
-          }
-        }
+        globSync: (pattern) => patternList[pattern]
       }
 
       modified = sinon.stub()

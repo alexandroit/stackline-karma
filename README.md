@@ -10,9 +10,19 @@
 
 **[Documentation](https://alexandro.net/docs/vanilla/karma/)** | **[npm](https://www.npmjs.com/package/@stackline/karma)** | **[Issues](https://github.com/alexandroit/stackline-karma/issues)** | **[Repository](https://github.com/alexandroit/stackline-karma)**
 
-**Current package version:** `1.0.4`
+**Current package version:** `2.0.0`
 
 ---
+
+## What's new in 2.0.0
+
+Major security release: Node.js 20 or later is now required (previously `>= 10`), because the only fixed `glob` line needs it. The runtime API, CLI and configuration format are unchanged.
+
+- File matching uses `glob` 14.0.9 (CVE-2026-144291, CVE-2026-137196) instead of glob 7, which has no fixed release; temp-folder cleanup uses Node.js `fs.rm` instead of `rimraf` 3. On macOS and Windows, wildcard patterns now match case-insensitively by default (details in UPSTREAM.md).
+- `socket.io` is raised to `^4.8.4`, so fresh installs resolve `engine.io` 6.6.13 (CVE-2026-137200, CVE-2026-144306) and `ws` 8.23.3 (CVE-2026-140009).
+- Development dependencies moved to fixed releases: `minimatch` 11.0.18 (CVE-2026-140006, CVE-2026-140008).
+- CI and release builds run on the Node.js 24.24.0 security release (Node.js 22 and 26 lanes moved to 22.24.0 and 26.15.1 where tested).
+- `npm audit` of the development install reports 0 vulnerabilities (previously 13).
 
 ## Why this package?
 
@@ -22,9 +32,9 @@
 
 | Item | Value |
 | :--- | :--- |
-| Package | `@stackline/karma@1.0.4` |
+| Package | `@stackline/karma@2.0.0` |
 | API target | `karma@6.4.4` |
-| Supported Node.js | `>= 10` |
+| Supported Node.js | `>= 20` |
 | License | `MIT` |
 | Main entry | `./lib/index` |
 | CLI | `karma` |

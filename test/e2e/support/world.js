@@ -3,7 +3,6 @@ const fs = require('fs')
 const vm = require('vm')
 const path = require('path')
 const mkdirp = require('mkdirp')
-const rimraf = require('rimraf')
 const { setWorldConstructor } = require('cucumber')
 const Proxy = require('./proxy')
 
@@ -90,7 +89,7 @@ module.exports = (config) => {
   }
 
   ensureSandbox () {
-    rimraf.sync(this.sandboxDir)
+    fs.rmSync(this.sandboxDir, { recursive: true, force: true })
     mkdirp.sync(this.sandboxDir)
   }
 

@@ -2,7 +2,7 @@
 
 Independent maintenance of karma6.4.4. Original history: https://github.com/karma-runner/karma/tree/84f85e7016efc2266fa6b3465f494a3fa151c85c
 
-The original runtime API, CLI name, Node engine range and source notices are retained. Browser assets are rebuilt from the original client/context/common sources with esbuild; no unnecessary cryptographic browser shims are installed in the development environment. Byte hashes of the original npm package and reviewed differences are recorded in `.stackline/upstream.json`.
+The original runtime API, CLI name and source notices are retained. The original Node.js engine range (`>= 10`) was kept through 1.x; 2.0.0 requires Node.js 20 or later (see [Security release 2.0.0](#security-release-200)). Browser assets are rebuilt from the original client/context/common sources with esbuild; no unnecessary cryptographic browser shims are installed in the development environment. Byte hashes of the original npm package and reviewed differences are recorded in `.stackline/upstream.json`.
 
 Evidence collected: 2026-09-29T00:21:57.433511+00:00. Latest100 open and30 closed issue/PR entries were queried and PRs removed. The table records the59 returned open issues without claiming they were all reproduced or fixed.
 
@@ -11,7 +11,7 @@ Evidence collected: 2026-09-29T00:21:57.433511+00:00. Latest100 open and30 close
 | [#3925](https://github.com/karma-runner/karma/issues/3925) Karma deprecate npm package | The Stackline scoped fork starts independent maintenance; upstream deprecation/lifecycle discussion is not an upstream endorsement. |
 | [#3934](https://github.com/karma-runner/karma/issues/3934) DABH:update-colors | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3677](https://github.com/karma-runner/karma/issues/3677) Support for ESM config files (with "type": "module") | Open report retained for follow-up; no fix claimed in this compatibility release. |
-| [#3888](https://github.com/karma-runner/karma/issues/3888) Karma 6.4.4 Depends on "Vulnerable" inflight Library | No advisory is present in the final installed runtime graph, but deprecated inflight remains through the compatible glob dependency. This is a documented transitive scope limitation, not a claim of unrestricted closure-policy compliance. |
+| [#3888](https://github.com/karma-runner/karma/issues/3888) Karma 6.4.4 Depends on "Vulnerable" inflight Library | Resolved in 2.0.0: the runtime uses glob 14, so inflight is no longer installed. |
 | [#3920](https://github.com/karma-runner/karma/issues/3920) Updating the minimatch version | The fresh lock resolves the patched compatible minimatch line; full and runtime audits report zero findings. |
 | [#3919](https://github.com/karma-runner/karma/issues/3919) Remove | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3915](https://github.com/karma-runner/karma/issues/3915) Fixing it | Open report retained for follow-up; no fix claimed in this compatibility release. |
@@ -27,8 +27,8 @@ Evidence collected: 2026-09-29T00:21:57.433511+00:00. Latest100 open and30 close
 | [#3899](https://github.com/karma-runner/karma/issues/3899) Different Coverage Numbers Based On Test Run Order | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3898](https://github.com/karma-runner/karma/issues/3898) Update chokidar to v4 | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3897](https://github.com/karma-runner/karma/issues/3897) Cannot start ChromeHeadless 128, 129, 130, 131 | Open report retained for follow-up; no fix claimed in this compatibility release. |
-| [#3891](https://github.com/karma-runner/karma/issues/3891) Npm warn deprecated  inflight@1.0.6 rimraf@3.0.2 glob@7.2.3 | Deprecated glob7/rimraf3/inflight remain in the compatible runtime graph. This task is limited to direct parent packages; no recursive fork is created. |
-| [#3884](https://github.com/karma-runner/karma/issues/3884) npm warn deprecated with karma package | Same explicitly recorded transitive maintenance limitation as3891. |
+| [#3891](https://github.com/karma-runner/karma/issues/3891) Npm warn deprecated  inflight@1.0.6 rimraf@3.0.2 glob@7.2.3 | Resolved in 2.0.0: glob 7 is replaced by glob 14 and rimraf 3 by Node.js `fs.rm`, which removes inflight as well. |
+| [#3884](https://github.com/karma-runner/karma/issues/3884) npm warn deprecated with karma package | Resolved in 2.0.0 together with #3891. |
 | [#3885](https://github.com/karma-runner/karma/issues/3885) npm start karma.conf.js | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3880](https://github.com/karma-runner/karma/issues/3880) SyntaxError: Unexpected token '.' | Open report retained for follow-up; no fix claimed in this compatibility release. |
 | [#3876](https://github.com/karma-runner/karma/issues/3876) throw Error(yargs parser supports a minimum Node.js version of ${minNodeVersion} Read our version support policy: https://github.com/yargs/yargs-parser#supported-nodejs-versions`); | Open report retained for follow-up; no fix claimed in this compatibility release. |
@@ -74,7 +74,16 @@ The retained suites cover589 server/unit cases,45 client cases in real Chromium,
 
 The final package is extracted and tested with its packaged runtime and browser assets. Full source and runtime audits must report zero findings. The release requires CI/CodeQL, exact tarball identity and npm provenance, valid direct/alias consumers and matching immutable release assets.
 
-The transitive deprecation limitation above is explicit. Only the original portfolio’s direct dependency forks are in scope; this release is not an unrestricted pass of the recursive Production Dependency Closure Policy.
+Only the original portfolio’s direct dependency forks are in scope; this release is not an unrestricted pass of the recursive Production Dependency Closure Policy.
+
+## Security release 2.0.0
+
+glob 7 has no fixed release for CVE-2026-144291 (GHSA-c6wh-w8c3-cv3g), and the fixed glob 14 line requires Node.js 20 (through minimatch 11 and lru-cache 11), so 2.0.0 raises the engine range to `>= 20`.
+
+- `lib/file-list.js` and `lib/init.js` use `globSync` from glob 14 with the same `cwd: '/'`, `follow` and `nodir` options; file modification times come from `fs.statSync`, which follows symlinks as glob 7's stat cache did. `lib/completion.js` uses glob's promise API.
+- `lib/temp_dir.js` removes the browser temp folder with `fs.rm(path, { recursive: true, force: true, maxRetries: 3 })` instead of rimraf 3.
+- socket.io is raised to `^4.8.4` so fresh installs resolve engine.io 6.6.13 (CVE-2026-137200, CVE-2026-144306) and ws 8.23 (CVE-2026-140009).
+- Behavior differences: on macOS and Windows glob 14 matches wildcard segments case-insensitively by default (exclusions still use case-sensitive minimatch 3); shell-completion file suggestions are no longer sorted by glob; the temp folder path is removed literally instead of being treated as a pattern.
 
 ## CodeQL follow-up
 
